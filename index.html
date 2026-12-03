@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AC BTU Calculator</title>
+<meta name="description" content="Find the right AC size (BTU) for a room. Same formula as the BTU Calculator on buyabans.com product pages.">
+<meta name="theme-color" content="#791D7E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23791D7E'/%3E%3Cpath d='M16 6v20M7.3 11l17.4 10M7.3 21l17.4-10' stroke='%23fff' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:'Bricolage Grotesque';font-weight:800;font-display:swap;src:url(fonts/BricolageGrotesque-latin-800.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+2212,U+00D7}
+@font-face{font-family:'Noto Sans';font-weight:400;font-display:swap;src:url(fonts/NotoSans-latin-400.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+2212,U+00D7}
+@font-face{font-family:'Noto Sans';font-weight:700;font-display:swap;src:url(fonts/NotoSans-latin-700.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+2212,U+00D7}
+@font-face{font-family:'Noto Sans Sinhala';font-weight:400;font-display:swap;src:url(fonts/NotoSansSinhala-sinhala-400.woff2) format('woff2');unicode-range:U+0964-0965,U+0D81-0DF4,U+200C-200D,U+25CC}
+@font-face{font-family:'Noto Sans Sinhala';font-weight:700;font-display:swap;src:url(fonts/NotoSansSinhala-sinhala-700.woff2) format('woff2');unicode-range:U+0964-0965,U+0D81-0DF4,U+200C-200D,U+25CC}
+:root{
+  --bg:#FBF8FC; --surface:#fff; --ink:#241226; --muted:#6B5A6E; --line:rgba(36,18,38,.1);
+  --brand:#791D7E; --brand-dark:#4A1050; --brand-soft:#F3E7F4; --sun:#F2B705; --good:#0A7D2C; --good-soft:#E3F3E7;
+  --display:'Bricolage Grotesque','Noto Sans Sinhala',system-ui,sans-serif;
+  --body:'Noto Sans','Noto Sans Sinhala',system-ui,sans-serif;
+  --r:16px; --shadow:0 1px 2px rgba(36,18,38,.06),0 10px 28px -14px rgba(74,16,80,.3);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 var(--body)}
+::selection{background:var(--brand);color:#fff}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px;border-radius:10px}
+:lang(si) *{letter-spacing:0!important}
+header{background:var(--brand);color:#fff;padding:18px 20px 64px;position:relative;overflow:hidden}
+header::after{pointer-events:none;content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;border:34px solid rgba(255,255,255,.08)}
+.top{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:980px;margin:0 auto}
+.kicker{font:800 12px/1 var(--display);letter-spacing:.16em;text-transform:uppercase;opacity:.8}
+.lang{display:flex;background:rgba(255,255,255,.14);border-radius:99px;padding:3px}
+.lang button{border:0;background:none;color:#fff;font:700 14px/1 var(--body);padding:9px 14px;border-radius:99px;min-height:40px;min-width:48px;cursor:pointer}
+.lang button[aria-pressed=true]{background:#fff;color:var(--brand)}
+h1{font:800 clamp(30px,7vw,48px)/1.02 var(--display);letter-spacing:-.025em;margin:18px auto 6px;max-width:980px}
+.sub{margin:0 auto;max-width:980px;opacity:.85}
+main{max-width:980px;margin:-44px auto 0;padding:0 16px 32px;display:grid;gap:16px;grid-template-columns:1fr;position:relative}
+@media (min-width:820px){main{grid-template-columns:1fr 1.15fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:18px}
+.field{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.field:last-child{border-bottom:0}
+.field label{font-weight:700}
+.field small{display:block;color:var(--muted);font-weight:400;font-size:13px}
+.step{display:flex;align-items:center;gap:6px}
+.step button{width:46px;height:46px;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:var(--brand);font:800 24px/1 var(--display);cursor:pointer;transition:background .15s,border-color .15s,transform .08s}
+.step button:hover{border-color:var(--brand)}
+.step button:active{transform:scale(.94);background:var(--brand-soft)}
+.step input{width:72px;height:46px;text-align:center;border:1.5px solid var(--line);border-radius:12px;font:800 22px/1 var(--display);color:var(--ink);background:var(--bg);-moz-appearance:textfield}
+.step input::-webkit-outer-spin-button,.step input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.step input:focus{border-color:var(--brand);outline:none;background:#fff}
+.result{display:flex;flex-direction:column;gap:14px}
+.big{background:var(--ink);color:#fff;border-radius:14px;padding:18px 20px;display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.big small{display:block;font:700 12px/1 var(--display);letter-spacing:.14em;text-transform:uppercase;opacity:.7;margin-bottom:8px}
+.big b{font:800 clamp(40px,10vw,60px)/.95 var(--display);letter-spacing:-.03em;color:var(--sun)}
+.big span{font:700 15px/1.3 var(--body);opacity:.85;text-align:right}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td{padding:10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{font-weight:700;color:var(--brand)}
+td small{display:block;font-weight:400;color:var(--muted);font-size:14px;margin-top:2px}
+td:last-child{text-align:right;font-weight:700;white-space:nowrap;padding-left:12px}
+tr.req td{border-bottom:0;border-top:2px solid var(--ink);color:var(--ink);font-size:17px}
+tr.rec td{border-bottom:0;color:var(--good);font-size:17px}
+tr.rec td small{color:var(--good);opacity:.8}
+tr.rec td:last-child{font:800 22px/1.1 var(--display)}
+.ladder{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.ladder div{text-align:center;padding:10px 4px;border-radius:10px;background:var(--brand-soft);color:var(--brand);font:800 15px/1 var(--display);opacity:.5;transition:all .25s}
+.ladder div.on{background:var(--brand);color:#fff;opacity:1;transform:translateY(-2px)}
+.note{background:var(--brand-soft);border-radius:12px;padding:12px 14px;font-size:14px;color:var(--brand-dark)}
+footer{max-width:980px;margin:0 auto;padding:0 20px 36px;color:var(--muted);font-size:13px}
+footer a{color:var(--brand)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <span class="kicker" data-en="AC sales training" data-si="AC විකුණුම් පුහුණුව">AC sales training</span>
+    <div class="lang" role="group" aria-label="Language">
+      <button data-l="en" aria-pressed="true">EN</button><button data-l="si" aria-pressed="false" lang="si">සිං</button>
+    </div>
+  </div>
+  <h1 data-en="Which BTU for this room?" data-si="මේ කාමරයට BTU කීයද?">Which BTU for this room?</h1>
+  <p class="sub" data-en="Same formula as the BTU Calculator on buyabans.com product pages." data-si="buyabans.com product pages වල BTU Calculator එකේ සූත්‍රයම.">Same formula as the BTU Calculator on buyabans.com product pages.</p>
+</header>
+
+<main>
+  <section class="card" aria-label="Room">
+    <div class="field"><label for="h"><span data-en="Ceiling height" data-si="සිවිලිමේ උස">Ceiling height</span><small data-en="feet" data-si="අඩි">feet</small></label>
+      <div class="step"><button data-t="h" data-d="-1" aria-label="less">−</button><input id="h" type="number" inputmode="numeric" min="1" max="40" value="10"><button data-t="h" data-d="1" aria-label="more">+</button></div></div>
+    <div class="field"><label for="w"><span data-en="Width" data-si="පළල">Width</span><small data-en="feet" data-si="අඩි">feet</small></label>
+      <div class="step"><button data-t="w" data-d="-1" aria-label="less">−</button><input id="w" type="number" inputmode="numeric" min="1" max="200" value="12"><button data-t="w" data-d="1" aria-label="more">+</button></div></div>
+    <div class="field"><label for="l"><span data-en="Length" data-si="දිග">Length</span><small data-en="feet" data-si="අඩි">feet</small></label>
+      <div class="step"><button data-t="l" data-d="-1" aria-label="less">−</button><input id="l" type="number" inputmode="numeric" min="1" max="200" value="14"><button data-t="l" data-d="1" aria-label="more">+</button></div></div>
+    <div class="field"><label for="p"><span data-en="People" data-si="පුද්ගලයින්">People</span><small data-en="usually in the room" data-si="සාමාන්‍යයෙන් කාමරයේ ඉන්න">usually in the room</small></label>
+      <div class="step"><button data-t="p" data-d="-1" aria-label="less">−</button><input id="p" type="number" inputmode="numeric" min="0" max="100" value="2"><button data-t="p" data-d="1" aria-label="more">+</button></div></div>
+  </section>
+
+  <section class="card result" aria-live="polite">
+    <div class="big"><div><small data-en="Recommended" data-si="නිර්දේශිත">Recommended</small><b id="rec">12,000</b></div><span>BTU</span></div>
+    <div class="ladder" id="ladder"><div>9,000</div><div>12,000</div><div>18,000</div><div>24,000</div></div>
+    <table>
+      <tr><td><span data-en="Area" data-si="වර්ගඵලය">Area</span><small id="fa"></small></td><td id="va"></td></tr>
+      <tr><td><span data-en="Ceiling" data-si="සිවිලිම">Ceiling</span><small id="fc"></small></td><td id="vc"></td></tr>
+      <tr><td><span data-en="People" data-si="පුද්ගලයින්">People</span><small id="fp"></small></td><td id="vp"></td></tr>
+      <tr class="req"><td data-en="Required" data-si="අවශ්‍ය">Required</td><td id="vr"></td></tr>
+      <tr class="rec"><td><span data-en="Recommended" data-si="නිර්දේශිත">Recommended</span><small data-en="next size up" data-si="ඊළඟ size එක">next size up</small></td><td id="vrec"></td></tr>
+    </table>
+    <div class="note" id="note" hidden></div>
+  </section>
+</main>
+
+<footer>
+  <p data-en="Formula from the BTU Calculator on buyabans.com product pages (read 3 Dec 2026). Made by Isuru Ranaweera for AC sales training. Not an official Abans page." data-si="සූත්‍රය buyabans.com product pages වල BTU Calculator එකෙන් (2026 දෙසැ. 3). AC විකුණුම් පුහුණුව සඳහා Isuru Ranaweera විසින් සකස් කළා. මෙය Abans නිල පිටුවක් නොවේ.">Formula from the BTU Calculator on buyabans.com product pages (read 3 Dec 2026). Made by Isuru Ranaweera for AC sales training. Not an official Abans page.</p>
+  <p><a href="https://buyabans.com/home-appliance/air-conditioners" rel="noopener" data-en="See ACs on buyabans.com" data-si="buyabans.com එකේ AC බලන්න">See ACs on buyabans.com</a></p>
+</footer>
+
+<script>
+// buyabans.com BTU Calculator (product-btu-cal): W*L*45 + H*W*L*0.6 + P*450 + W*L*2*3.412 + P*5*80
+// (wattage and roof inputs are not on the form, so they are 0). Result: first size above the total.
+const SIZES = [9000, 12000, 18000, 24000, 30000, 36000, 48000, 60000, 100000];
+let LANG = 'en';
+const $ = id => document.getElementById(id);
+const fmt = n => Math.round(n).toLocaleString('en-US');
+const num = id => Math.max(0, parseFloat($(id).value) || 0);
+
+function calc(){
+  const H = num('h'), W = num('w'), L = num('l'), P = num('p');
+  const A = W * L;
+  const area = A * 45 + A * 2 * 3.412;   // = A x 51.824
+  const ceil = H * W * L * 0.6;
+  const ppl = P * 450 + P * 5 * 80;       // = P x 850
+  const req = area + ceil + ppl;
+  const rec = SIZES.find(s => req < s);
+  $('fa').textContent = `${W} × ${L} = ${fmt(A)} sq ft × 51.824`;
+  $('fc').textContent = `${H} × ${W} × ${L} × 0.6`;
+  $('fp').textContent = `${P} × 850`;
+  $('va').textContent = fmt(area); $('vc').textContent = fmt(ceil); $('vp').textContent = fmt(ppl);
+  $('vr').textContent = fmt(req) + ' BTU';
+  $('rec').textContent = rec ? fmt(rec) : '-';
+  $('vrec').textContent = rec ? fmt(rec) + ' BTU' : '-';
+  document.querySelectorAll('#ladder div').forEach((d, i) => d.classList.toggle('on', SIZES[i] === rec));
+  const note = $('note');
+  if (rec && rec > 24000) {
+    note.hidden = false;
+    note.textContent = LANG === 'si'
+      ? 'ගෙවල් සඳහා models 24,000 BTU දක්වා. මේ කාමරයට office models හෝ AC එකකට වඩා ඕන. Showroom එකෙන් අහන්න.'
+      : 'Home models go up to 24,000 BTU. This room needs office models or more than one unit. Ask at the showroom.';
+  } else note.hidden = true;
+}
+
+document.querySelectorAll('.step button').forEach(b => b.addEventListener('click', () => {
+  const i = $(b.dataset.t);
+  i.value = Math.min(+i.max, Math.max(+i.min, (parseFloat(i.value) || 0) + +b.dataset.d));
+  calc();
+}));
+document.querySelectorAll('.step input').forEach(i => i.addEventListener('input', calc));
+
+function setLang(l){
+  LANG = l; document.documentElement.lang = l;
+  document.querySelectorAll('[data-en]').forEach(e => e.textContent = e.dataset[l]);
+  document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === l));
+  calc();
+}
+document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.l)));
+calc();
+</script>
+</body>
+</html>
